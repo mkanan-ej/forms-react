@@ -1,40 +1,71 @@
 import { useState } from "react";
-
+import Input from "./inpust.jsx";
+import { isEmail,isNotEmpty, hasMinLength, isEqualsToOtherValue } from "../util/validation.js";
 export default function Login() {
-  const [enteredValue, setEnteredValue] = useState({
-    email:'',
-    password:'',
+  const [entereValues, setEnteredValues] = useState({
+    email: '',
+    password: ''
   });
-  function handleSubmit(event){
+  
+  const [didEdit,setDidEdit] = useState({
+    email:false,
+    password:false
+  });
+  const emailIsInvalid = didEdit.email && !entereValues.email.includes('@') 
+  const passwrodIsInvalid = didEdit.password && !entereValues.password.trim . length < 6 ; 
+  function handleSubmit(event) {
     event.preventDefault();
-    console.log(enteredValue)
+    console.log( entereValues);
   }
 
-  function handleInputChange(identifier, val){
-    setEnteredValue((prev) => ({
-      ...prev,
-      [identifier]:val
+  function handleInputBlur(identifier){
+    setDidEdit((prevState) =>({
+      ...prevState,
+      [identifier]: true
+    }));
+    
+  }
+
+
+  function handleInputChange(identifier, event)
+  {
+    setEnteredValues(prevalues => ({
+      ...prevalues,
+      [identifier]: event.target.value
+    }));
+    setDidEdit((prevState) =>({
+      ...prevState,
+      [identifier]:false,
     }));
   }
+
+
+
   return (
     <form onSubmit={handleSubmit}>
       <h2>Login</h2>
 
       <div className="control-row">
-        <div className="control no-margin">
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" name="email" onChange={(event) => handleInputChange('email' ,event.target.value)} value={enteredValue.email}/>
-        </div>
 
-        <div className="control no-margin">
-          <label htmlFor="password">Password</label>
-          <input id="password" type="password" name="password" onChange={(event) => handleInputChange('password' ,event.target.value)} value={enteredValue.password}/>
-        </div>
+        <Input label = "email" id="email" type = "email" name="email" 
+         onBlur={() =>handleInputBlur('email')} 
+          onChange={(event) => handleInputChange('email',event)} 
+          value={entereValues.email}
+          error={emailIsInvalid}
+          />
+       
+        <Input label = "password" id="password" type = "password" name="password" 
+          onChange={(event) =>('password',event)} 
+           onBlur={() =>handleInputBlur('password')}  
+           value={entereValues.password}
+           error={passwrodIsInvalid}
+          />
+
       </div>
 
       <p className="form-actions">
         <button className="button button-flat">Reset</button>
-        <button className="button">Login</button>
+        <button className="button" >Login</button>
       </p>
     </form>
   );
